@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-illust-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiIllust",
+  "ontologySha256": "930d6ad4378588c2a09eabcd313410234edd090b150635bcdfb864a32ee02e75",
+  "ontologyMetadataSha256": "0a3c114d69d27f990c879103f7c69167d5df31c727f0e917b64ec3def403aad0",
+  "sdkTreeSha256": "1613154051722856962acc7210b0884b2ab2932b8f5d728a07d7df8c77400f65",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "093fdee4c00e8d946752e34ccaf42ab89fe18e79c5095fe15baaac4259a8e4e2"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "a1e630cc43028985fa577a7838980138252239eeddb75a7ed29fee45c0b27c81"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "3610743421571b50e043c7a439a0d5e02e5fcfbefa527fa8bbb089129afd0b3a"
+    },
+    {
+      "path": "sdk/ontology/actions/approveArtifact.ts",
+      "sha256": "bbd9f061339fad670f6477c6c0bfe6a225d6c4fe991692754518475afbb16b96"
+    },
+    {
+      "path": "sdk/ontology/actions/freezeGenePool.ts",
+      "sha256": "f4dc6ad615a48eb9f8c35dd3b6b99c461ae785af5465a3f853de2f36651e3aff"
+    },
+    {
+      "path": "sdk/ontology/actions/judgePersonaFit.ts",
+      "sha256": "0e1a8edfddebd8846b567a636158e35f9e41487fb7b96f8773dd1ca2a29c5a81"
+    },
+    {
+      "path": "sdk/ontology/actions/submitMurakumoJob.ts",
+      "sha256": "bdf06fb0eb8086921a4e8ac776503aa11d7a24a3c4d17932130666636ee895b0"
+    },
+    {
+      "path": "sdk/ontology/actions/tickGovernorLoop.ts",
+      "sha256": "c2e19d0861a8b46a5152bcc84e0418bd618f5b4c266feb5746e1645de49a919e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "f39a403b7c0b91bb9e8fa4790dac4af2025812ccafbd7c3ad569bf8fdbc063f4"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "b2e0725662359d93adf44f23dad4169d0cf5d32eebd684379160a617ec54e7df"
+    },
+    {
+      "path": "sdk/ontology/objects/AkariPersona.ts",
+      "sha256": "65a428812e952ffb2e5ddf428cfe56e326c25ad42faa2702b048e4ee7cefd93c"
+    },
+    {
+      "path": "sdk/ontology/objects/AssetGovernor.ts",
+      "sha256": "a4f0aec739576948e5b57207be72d4661591c0d7bd24a280e24b68999acd0c21"
+    },
+    {
+      "path": "sdk/ontology/objects/CosciGenePool.ts",
+      "sha256": "46268fd4716764636c5e158e8df84001c972b9320de8aec994f253d08da28587"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernanceLedgerEntry.ts",
+      "sha256": "2029380d476b65892bffde3ebeb6af0003baa7f1bfe36409911592818df38962"
+    },
+    {
+      "path": "sdk/ontology/objects/IllustrationArtifact.ts",
+      "sha256": "89a9f23079c7c27cca163331a955490f68d9150eeeb7977d286d17b464896088"
+    },
+    {
+      "path": "sdk/ontology/objects/MurakumoGenJob.ts",
+      "sha256": "88c198535acbf4176b256fa41ecbe2e8556c16bc190c51b772b0462e3a73b4e2"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

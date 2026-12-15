@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-illust
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gftdillustactor.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-illust")
+  (:iri-base "https://itonami.cloud/ns/gftd-illust-actor#")
+
+  (class :gftd-illust-actor/AkariPersona
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-illust-actor/personaId)
+    (:required [:gftd-illust-actor/personaId :gftd-illust-actor/personaName :gftd-illust-actor/personaTagline :gftd-illust-actor/lineWeight :gftd-illust-actor/lightWeight])
+    (:invariant "A persona must have non-zero lineWeight and lightWeight; tagline must be non-empty.")
+    (:meaning "PersonaDefinition"))
+
+  (class :gftd-illust-actor/MurakumoGenJob
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-illust-actor/jobId)
+    (:required [:gftd-illust-actor/jobId :gftd-illust-actor/status :gftd-illust-actor/submittedAt :gftd-illust-actor/completedAt :gftd-illust-actor/budgetTokens :gftd-illust-actor/retryCount :gftd-illust-actor/isLeased :gftd-illust-actor/poolId :gftd-illust-actor/governorId])
+    (:invariant "A job in 'completed' or 'failed' status must have a non-null completedAt; retryCount must be >= 0.")
+    (:meaning "AsyncGenerationJob"))
+
+  (class :gftd-illust-actor/IllustrationArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-illust-actor/artifactId)
+    (:required [:gftd-illust-actor/artifactId :gftd-illust-actor/title :gftd-illust-actor/promptText :gftd-illust-actor/personaFitScore :gftd-illust-actor/isPublished :gftd-illust-actor/generatedAt :gftd-illust-actor/jobId])
+    (:invariant "personaFitScore must be in [0.0, 1.0]; isPublished can only be true after approval.")
+    (:meaning "GeneratedArtifact"))
+
+  (class :gftd-illust-actor/GovernanceLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-illust-actor/entryId)
+    (:required [:gftd-illust-actor/entryId :gftd-illust-actor/eventType :gftd-illust-actor/actorId :gftd-illust-actor/decisionRationale :gftd-illust-actor/recordedAt :gftd-illust-actor/governorId])
+    (:invariant "Entries are append-only; recordedAt is monotonically non-decreasing within a ledger.")
+    (:meaning "AppendOnlyLedgerRecord"))
+
+  (class :gftd-illust-actor/AssetGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-illust-actor/governorId)
+    (:required [:gftd-illust-actor/governorId :gftd-illust-actor/governorName :gftd-illust-actor/maxConcurrentJobs :gftd-illust-actor/budgetCapTokens :gftd-illust-actor/isActive :gftd-illust-actor/lastTickAt])
+    (:invariant "maxConcurrentJobs must be > 0; budgetCapTokens must be > 0; isActive governs tick eligibility.")
+    (:meaning "IndependentGovernor"))
+
+  (class :gftd-illust-actor/CosciGenePool
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-illust-actor/poolId)
+    (:required [:gftd-illust-actor/poolId :gftd-illust-actor/poolVersion :gftd-illust-actor/seedCount :gftd-illust-actor/isActive :gftd-illust-actor/frozenAt :gftd-illust-actor/personaId])
+    (:invariant "seedCount must be > 0; a frozen pool must have a non-null frozenAt and isActive must be false.")
+    (:meaning "ClosedGenePool"))
+
+  (relation :gftd-illust-actor/personaFlavorsPool
+    (:from :gftd-illust-actor/AkariPersona)
+    (:to :gftd-illust-actor/CosciGenePool)
+    (:foreign-key :gftd-illust-actor/personaId))
+
+  (relation :gftd-illust-actor/poolSeedsJob
+    (:from :gftd-illust-actor/CosciGenePool)
+    (:to :gftd-illust-actor/MurakumoGenJob)
+    (:foreign-key :gftd-illust-actor/poolId))
+
+  (relation :gftd-illust-actor/jobProducesArtifact
+    (:from :gftd-illust-actor/MurakumoGenJob)
+    (:to :gftd-illust-actor/IllustrationArtifact)
+    (:foreign-key :gftd-illust-actor/jobId))
+
+  (relation :gftd-illust-actor/governorOverseesJob
+    (:from :gftd-illust-actor/AssetGovernor)
+    (:to :gftd-illust-actor/MurakumoGenJob)
+    (:foreign-key :gftd-illust-actor/governorId))
+
+  (relation :gftd-illust-actor/governorRecordsEntry
+    (:from :gftd-illust-actor/AssetGovernor)
+    (:to :gftd-illust-actor/GovernanceLedgerEntry)
+    (:foreign-key :gftd-illust-actor/governorId))
+
+  (action :gftd-illust-actor/submit-murakumo-job
+    (:target :gftd-illust-actor/MurakumoGenJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a new illustration generation job to the Murakumo fleet using the active Cosci gene pool, allocating budget tokens and acquiring a lease."))
+
+  (action :gftd-illust-actor/judge-persona-fit
+    (:target :gftd-illust-actor/IllustrationArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the persona-fit judge against a generated illustration artifact, scoring it against the Akari persona profile and recording the result."))
+
+  (action :gftd-illust-actor/approve-artifact
+    (:target :gftd-illust-actor/IllustrationArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve a judged illustration artifact for publication, appending an approval entry to the governance ledger."))
+
+  (action :gftd-illust-actor/tick-governor-loop
+    (:target :gftd-illust-actor/AssetGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute one tick of the durable outer loop: check job leases, enforce budget caps, and advance the governor state."))
+
+  (action :gftd-illust-actor/freeze-gene-pool
+    (:target :gftd-illust-actor/CosciGenePool)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Freeze the current version of the Cosci gene pool, preventing further seed mutations and incrementing the version."))
+
+)
