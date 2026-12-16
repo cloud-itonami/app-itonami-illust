@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AssetGovernor } from './AssetGovernor.js';
+import type { IllustrationArtifact } from './IllustrationArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,33 @@ import type {
 
 export namespace GovernanceLedgerEntry {
   export type PropertyKeys =
-    | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionRationale'
+    | 'decisionDigest'
     | 'egressPermitted'
-    | 'entryId'
-    | 'eventType'
+    | 'entityId'
+    | 'entryType'
     | 'executionMode'
     | 'governanceStatus'
     | 'governorId'
+    | 'isImmutable'
+    | 'ontologyVerificationState'
     | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governingActor: $SingleLinkAccessor<AssetGovernor>;
+    readonly recordedArtifact: $SingleLinkAccessor<IllustrationArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +53,9 @@ export namespace GovernanceLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionRationale'
+     *   display name: 'DecisionDigest'
      */
-    readonly decisionRationale: $PropType['string'] | undefined;
+    readonly decisionDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +65,15 @@ export namespace GovernanceLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntityId'
      */
-    readonly entryId: $PropType['string'];
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EventType'
+     *   display name: 'EntryType'
      */
-    readonly eventType: $PropType['string'] | undefined;
+    readonly entryType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +95,27 @@ export namespace GovernanceLedgerEntry {
     /**
      *   property status: active
      *
+     *   display name: 'IsImmutable'
+     */
+    readonly isImmutable: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RecordedAt'
      */
     readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface GovernanceLedgerEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GovernanceLedgerEntry';
-  primaryKeyApiName: 'entryId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GovernanceLedgerEntry.ObjectSet;
     props: GovernanceLedgerEntry.Props;
     linksType: GovernanceLedgerEntry.Links;
     strictProps: GovernanceLedgerEntry.StrictProps;
-    requiredProps: 'entryId';
+    requiredProps: 'entityId';
     apiName: 'GovernanceLedgerEntry';
-    description: 'An append-only ledger entry recording a governance decision or event, following the sealed-intelligence ⊣ independent-governor ⊣ append-only-ledger containment pattern.';
+    description: 'Append-only ledger entry recording governance decisions, following the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment pattern.';
     displayName: 'Governance Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,24 @@ export interface GovernanceLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingActor: $ObjectMetadata.Link<AssetGovernor, false>;
+      recordedArtifact: $ObjectMetadata.Link<IllustrationArtifact, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entryId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActorId'
+       *   display name: 'CanonicalTargetId'
        */
-      actorId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +194,9 @@ export interface GovernanceLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionRationale'
+       *   display name: 'DecisionDigest'
        */
-      decisionRationale: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +206,15 @@ export interface GovernanceLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntityId'
        */
-      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EventType'
+       *   display name: 'EntryType'
        */
-      eventType: $PropertyDef<'string', 'nullable', 'single'>;
+      entryType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +236,27 @@ export interface GovernanceLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsImmutable'
+       */
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RecordedAt'
        */
       recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface GovernanceLedgerEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.GovernanceLedgerEntry';
     status: 'ACTIVE';
-    titleProperty: 'entryId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const GovernanceLedgerEntry = {
   type: 'object',
   apiName: 'GovernanceLedgerEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entryId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GovernanceLedgerEntry',

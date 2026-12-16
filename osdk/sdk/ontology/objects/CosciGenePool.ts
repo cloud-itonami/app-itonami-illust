@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AkariPersona } from './AkariPersona.js';
 import type { MurakumoGenJob } from './MurakumoGenJob.js';
+import type { AkariPersona } from './AkariPersona.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,33 @@ import type {
 
 export namespace CosciGenePool {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'frozenAt'
+    | 'geneCount'
     | 'governanceStatus'
-    | 'isActive'
-    | 'personaId'
-    | 'poolId'
+    | 'isFrozen'
+    | 'ontologyVerificationState'
     | 'poolVersion'
-    | 'seedCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly generationJobs: MurakumoGenJob.ObjectSet;
-    readonly sourcePersona: $SingleLinkAccessor<AkariPersona>;
+    readonly informingPersona: $SingleLinkAccessor<AkariPersona>;
+    readonly seededJobs: MurakumoGenJob.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,6 +60,12 @@ export namespace CosciGenePool {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -64,39 +78,39 @@ export namespace CosciGenePool {
     /**
      *   property status: active
      *
+     *   display name: 'GeneCount'
+     */
+    readonly geneCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsFrozen'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isFrozen: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PersonaId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly personaId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PoolId'
-     */
-    readonly poolId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PoolVersion'
      */
-    readonly poolVersion: $PropType['string'] | undefined;
+    readonly poolVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeedCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly seedCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +144,16 @@ export interface CosciGenePool extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CosciGenePool';
-  primaryKeyApiName: 'poolId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CosciGenePool.ObjectSet;
     props: CosciGenePool.Props;
     linksType: CosciGenePool.Links;
     strictProps: CosciGenePool.StrictProps;
-    requiredProps: 'poolId';
+    requiredProps: 'entityId';
     apiName: 'CosciGenePool';
-    description: 'A closed gene pool of persona-flavored prompt seeds used by the illustration generation pipeline, curated from the Akari persona profile.';
+    description: 'Immutable snapshot of illustration gene combinations (style, palette, composition) used by the co-scientist tournament for seed selection.';
     displayName: 'Cosci Gene Pool';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface CosciGenePool extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      generationJobs: $ObjectMetadata.Link<MurakumoGenJob, true>;
-      sourcePersona: $ObjectMetadata.Link<AkariPersona, false>;
+      informingPersona: $ObjectMetadata.Link<AkariPersona, false>;
+      seededJobs: $ObjectMetadata.Link<MurakumoGenJob, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'poolId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +196,12 @@ export interface CosciGenePool extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -188,39 +214,39 @@ export interface CosciGenePool extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GeneCount'
+       */
+      geneCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsFrozen'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFrozen: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PersonaId'
+       *   display name: 'OntologyVerificationState'
        */
-      personaId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PoolId'
-       */
-      poolId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PoolVersion'
        */
-      poolVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      poolVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeedCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      seedCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +262,7 @@ export interface CosciGenePool extends $ObjectTypeDefinition {
     };
     rid: 'ri.CosciGenePool';
     status: 'ACTIVE';
-    titleProperty: 'poolId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +272,7 @@ export const CosciGenePool = {
   type: 'object',
   apiName: 'CosciGenePool',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'poolId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CosciGenePool',

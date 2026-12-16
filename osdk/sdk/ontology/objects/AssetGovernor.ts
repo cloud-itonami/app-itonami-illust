@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MurakumoGenJob } from './MurakumoGenJob.js';
-import type { GovernanceLedgerEntry } from './GovernanceLedgerEntry.js';
+import type { IllustrationArtifact } from './IllustrationArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +17,39 @@ import type {
 
 export namespace AssetGovernor {
   export type PropertyKeys =
-    | 'budgetCapTokens'
+    | 'budgetRemaining'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorId'
     | 'governorName'
-    | 'isActive'
+    | 'isLoopActive'
     | 'lastTickAt'
-    | 'maxConcurrentJobs'
+    | 'loopIteration'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ledgerEntries: GovernanceLedgerEntry.ObjectSet;
-    readonly overseenJobs: MurakumoGenJob.ObjectSet;
+    readonly governedArtifacts: IllustrationArtifact.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BudgetCapTokens'
+     *   display name: 'BudgetRemaining'
      */
-    readonly budgetCapTokens: $PropType['integer'] | undefined;
+    readonly budgetRemaining: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +65,12 @@ export namespace AssetGovernor {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -70,21 +83,15 @@ export namespace AssetGovernor {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorId'
-     */
-    readonly governorId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernorName'
      */
     readonly governorName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsLoopActive'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isLoopActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +101,21 @@ export namespace AssetGovernor {
     /**
      *   property status: active
      *
-     *   display name: 'MaxConcurrentJobs'
+     *   display name: 'LoopIteration'
      */
-    readonly maxConcurrentJobs: $PropType['integer'] | undefined;
+    readonly loopIteration: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,17 +149,17 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AssetGovernor';
-  primaryKeyApiName: 'governorId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AssetGovernor.ObjectSet;
     props: AssetGovernor.Props;
     linksType: AssetGovernor.Links;
     strictProps: AssetGovernor.StrictProps;
-    requiredProps: 'governorId';
+    requiredProps: 'entityId';
     apiName: 'AssetGovernor';
-    description: 'The independent governor that oversees illustration generation jobs and artifacts, enforcing persona-fit and budget constraints via a durable outer loop.';
-    displayName: 'Asset Governor';
+    description: 'The independent governor entity that enforces containment policy over illustration artifacts, running a durable outer loop with lease/tick/budget semantics.';
+    displayName: 'AssetGovernor';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +167,30 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerEntries: $ObjectMetadata.Link<GovernanceLedgerEntry, true>;
-      overseenJobs: $ObjectMetadata.Link<MurakumoGenJob, true>;
+      governedArtifacts: $ObjectMetadata.Link<IllustrationArtifact, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'governorId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BudgetCapTokens'
+       *   display name: 'BudgetRemaining'
        */
-      budgetCapTokens: $PropertyDef<'integer', 'nullable', 'single'>;
+      budgetRemaining: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,6 +206,12 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -194,21 +224,15 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorId'
-       */
-      governorId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernorName'
        */
       governorName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsLoopActive'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLoopActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +242,21 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxConcurrentJobs'
+       *   display name: 'LoopIteration'
        */
-      maxConcurrentJobs: $PropertyDef<'integer', 'nullable', 'single'>;
+      loopIteration: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +272,7 @@ export interface AssetGovernor extends $ObjectTypeDefinition {
     };
     rid: 'ri.AssetGovernor';
     status: 'ACTIVE';
-    titleProperty: 'governorId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +282,7 @@ export const AssetGovernor = {
   type: 'object',
   apiName: 'AssetGovernor',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'governorId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AssetGovernor',

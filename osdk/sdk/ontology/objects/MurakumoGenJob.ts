@@ -3,7 +3,6 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CosciGenePool } from './CosciGenePool.js';
 import type { IllustrationArtifact } from './IllustrationArtifact.js';
-import type { AssetGovernor } from './AssetGovernor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,25 +19,25 @@ import type {
 export namespace MurakumoGenJob {
   export type PropertyKeys =
     | 'budgetTokens'
+    | 'candidateCount'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorId'
-    | 'isLeased'
-    | 'jobId'
-    | 'poolId'
-    | 'retryCount'
-    | 'status'
-    | 'submittedAt'
+    | 'jobStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'startedAt'
+    | 'tokensConsumed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly artifacts: IllustrationArtifact.ObjectSet;
-    readonly governingActor: $SingleLinkAccessor<AssetGovernor>;
-    readonly sourcePool: $SingleLinkAccessor<CosciGenePool>;
+    readonly producedArtifacts: IllustrationArtifact.ObjectSet;
+    readonly sourceGenePool: $SingleLinkAccessor<CosciGenePool>;
   }
 
   export interface Props {
@@ -48,6 +47,18 @@ export namespace MurakumoGenJob {
      *   display name: 'BudgetTokens'
      */
     readonly budgetTokens: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CandidateCount'
+     */
+    readonly candidateCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,6 +80,12 @@ export namespace MurakumoGenJob {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,45 +98,33 @@ export namespace MurakumoGenJob {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorId'
+     *   display name: 'JobStatus'
      */
-    readonly governorId: $PropType['string'] | undefined;
+    readonly jobStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsLeased'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isLeased: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JobId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly jobId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PoolId'
+     *   display name: 'StartedAt'
      */
-    readonly poolId: $PropType['string'] | undefined;
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetryCount'
+     *   display name: 'TokensConsumed'
      */
-    readonly retryCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Status'
-     */
-    readonly status: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SubmittedAt'
-     */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly tokensConsumed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -153,16 +158,16 @@ export interface MurakumoGenJob extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MurakumoGenJob';
-  primaryKeyApiName: 'jobId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MurakumoGenJob.ObjectSet;
     props: MurakumoGenJob.Props;
     linksType: MurakumoGenJob.Links;
     strictProps: MurakumoGenJob.StrictProps;
-    requiredProps: 'jobId';
+    requiredProps: 'entityId';
     apiName: 'MurakumoGenJob';
-    description: 'An asynchronous illustration generation job submitted to the Murakumo fleet via cloud-murakumo.gen and queue-koto. Minutes-scale, lease/tick/budget loop driven.';
+    description: 'An asynchronous Murakumo fleet job that produces illustration candidates; minutes-scale, managed via lease/tick/budget loop rather than StateGraph.';
     displayName: 'Murakumo Generation Job';
     icon: {
       type: 'blueprint';
@@ -171,18 +176,17 @@ export interface MurakumoGenJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      artifacts: $ObjectMetadata.Link<IllustrationArtifact, true>;
-      governingActor: $ObjectMetadata.Link<AssetGovernor, false>;
-      sourcePool: $ObjectMetadata.Link<CosciGenePool, false>;
+      producedArtifacts: $ObjectMetadata.Link<IllustrationArtifact, true>;
+      sourceGenePool: $ObjectMetadata.Link<CosciGenePool, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'jobId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -191,6 +195,18 @@ export interface MurakumoGenJob extends $ObjectTypeDefinition {
        *   display name: 'BudgetTokens'
        */
       budgetTokens: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CandidateCount'
+       */
+      candidateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +228,12 @@ export interface MurakumoGenJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -224,45 +246,33 @@ export interface MurakumoGenJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorId'
+       *   display name: 'JobStatus'
        */
-      governorId: $PropertyDef<'string', 'nullable', 'single'>;
+      jobStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsLeased'
+       *   display name: 'OntologyVerificationState'
        */
-      isLeased: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JobId'
+       *   display name: 'RepositoryAnchorId'
        */
-      jobId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PoolId'
+       *   display name: 'StartedAt'
        */
-      poolId: $PropertyDef<'string', 'nullable', 'single'>;
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetryCount'
+       *   display name: 'TokensConsumed'
        */
-      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Status'
-       */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SubmittedAt'
-       */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      tokensConsumed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -278,7 +288,7 @@ export interface MurakumoGenJob extends $ObjectTypeDefinition {
     };
     rid: 'ri.MurakumoGenJob';
     status: 'ACTIVE';
-    titleProperty: 'jobId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -288,7 +298,7 @@ export const MurakumoGenJob = {
   type: 'object',
   apiName: 'MurakumoGenJob',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'jobId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MurakumoGenJob',

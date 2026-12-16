@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-illust under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,120 +128,24 @@ export const objAkariPersona = defineObject({
   apiName: "AkariPersona",
   displayName: "Akari Persona",
   pluralDisplayName: "Akari Personas",
-  description: "The Akari (アカリ) illustrator persona definition — '線と光にこだわる絵師。網羅より一点突破' — used to flavor the closed gene pool for illustration generation.",
-  primaryKeyPropertyApiName: "personaId",
-  titlePropertyApiName: "personaId",
+  description: "The Akari (アカリ) illustrator persona definition — '線と光にこだわる絵師。網羅より一点突破' — used to seed co-scientist tournament prompts.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    personaId: str(),
+    entityId: str(),
     personaName: str(),
+    personaRomaji: str(),
     personaTagline: str(),
-    lineWeight: dbl(),
-    lightWeight: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMurakumoGenJob = defineObject({
-  apiName: "MurakumoGenJob",
-  displayName: "Murakumo Generation Job",
-  pluralDisplayName: "Murakumo Generation Jobs",
-  description: "An asynchronous illustration generation job submitted to the Murakumo fleet via cloud-murakumo.gen and queue-koto. Minutes-scale, lease/tick/budget loop driven.",
-  primaryKeyPropertyApiName: "jobId",
-  titlePropertyApiName: "jobId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    jobId: str(),
-    status: str(),
-    submittedAt: ts(),
-    completedAt: ts(),
-    budgetTokens: int(),
-    retryCount: int(),
-    isLeased: bool(),
-    poolId: str(),
-    governorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIllustrationArtifact = defineObject({
-  apiName: "IllustrationArtifact",
-  displayName: "Illustration Artifact",
-  pluralDisplayName: "Illustration Artifacts",
-  description: "A generated illustration artifact produced by a Murakumo generation job, subject to persona-fit judging and governance.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    artifactId: str(),
-    title: str(),
-    promptText: str(),
-    personaFitScore: dbl(),
-    isPublished: bool(),
-    generatedAt: ts(),
-    jobId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGovernanceLedgerEntry = defineObject({
-  apiName: "GovernanceLedgerEntry",
-  displayName: "Governance Ledger Entry",
-  pluralDisplayName: "Governance Ledger Entrys",
-  description: "An append-only ledger entry recording a governance decision or event, following the sealed-intelligence ⊣ independent-governor ⊣ append-only-ledger containment pattern.",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entryId: str(),
-    eventType: str(),
-    actorId: str(),
-    decisionRationale: str(),
-    recordedAt: ts(),
-    governorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAssetGovernor = defineObject({
-  apiName: "AssetGovernor",
-  displayName: "Asset Governor",
-  pluralDisplayName: "Asset Governors",
-  description: "The independent governor that oversees illustration generation jobs and artifacts, enforcing persona-fit and budget constraints via a durable outer loop.",
-  primaryKeyPropertyApiName: "governorId",
-  titlePropertyApiName: "governorId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    governorId: str(),
-    governorName: str(),
-    maxConcurrentJobs: int(),
-    budgetCapTokens: int(),
+    styleWeight: dbl(),
     isActive: bool(),
-    lastTickAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,70 +155,182 @@ export const objCosciGenePool = defineObject({
   apiName: "CosciGenePool",
   displayName: "Cosci Gene Pool",
   pluralDisplayName: "Cosci Gene Pools",
-  description: "A closed gene pool of persona-flavored prompt seeds used by the illustration generation pipeline, curated from the Akari persona profile.",
-  primaryKeyPropertyApiName: "poolId",
-  titlePropertyApiName: "poolId",
+  description: "Immutable snapshot of illustration gene combinations (style, palette, composition) used by the co-scientist tournament for seed selection.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    poolId: str(),
-    poolVersion: str(),
-    seedCount: int(),
-    isActive: bool(),
+    entityId: str(),
+    poolVersion: int(),
+    geneCount: int(),
     frozenAt: ts(),
-    personaId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isFrozen: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkPersonaFlavorsPool = defineLink({
-  apiName: "personaFlavorsPool",
+export const objMurakumoGenJob = defineObject({
+  apiName: "MurakumoGenJob",
+  displayName: "Murakumo Generation Job",
+  pluralDisplayName: "Murakumo Generation Jobs",
+  description: "An asynchronous Murakumo fleet job that produces illustration candidates; minutes-scale, managed via lease/tick/budget loop rather than StateGraph.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    jobStatus: str(),
+    candidateCount: int(),
+    budgetTokens: int(),
+    tokensConsumed: int(),
+    startedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIllustrationArtifact = defineObject({
+  apiName: "IllustrationArtifact",
+  displayName: "Illustration Artifact",
+  pluralDisplayName: "Illustration Artifacts",
+  description: "A generated illustration artifact produced by the co-scientist tournament and judged by the AssetGovernor; implements DomainGovernedArtifact.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    artifactTitle: str(),
+    judgeScore: dbl(),
+    isApproved: bool(),
+    isPublished: bool(),
+    generatedAt: ts(),
+    approvedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objGovernanceLedgerEntry = defineObject({
+  apiName: "GovernanceLedgerEntry",
+  displayName: "Governance Ledger Entry",
+  pluralDisplayName: "Governance Ledger Entrys",
+  description: "Append-only ledger entry recording governance decisions, following the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment pattern.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    entryType: str(),
+    decisionDigest: str(),
+    governorId: str(),
+    recordedAt: ts(),
+    isImmutable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAssetGovernor = defineObject({
+  apiName: "AssetGovernor",
+  displayName: "AssetGovernor",
+  pluralDisplayName: "AssetGovernors",
+  description: "The independent governor entity that enforces containment policy over illustration artifacts, running a durable outer loop with lease/tick/budget semantics.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    governorName: str(),
+    loopIteration: int(),
+    budgetRemaining: dbl(),
+    isLoopActive: bool(),
+    lastTickAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkGovernorOverseesArtifact = defineLink({
+  apiName: "governorOverseesArtifact",
   one: {
-    object: objAkariPersona,
+    object: objAssetGovernor,
     metadata: {
-      apiName: "genePools",
-      displayName: "genePools",
-      pluralDisplayName: "genePools",
+      apiName: "governedArtifacts",
+      displayName: "governedArtifacts",
+      pluralDisplayName: "governedArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCosciGenePool,
+    object: objIllustrationArtifact,
     metadata: {
-      apiName: "sourcePersona",
-      displayName: "sourcePersona",
-      pluralDisplayName: "sourcePersona",
+      apiName: "governingGovernor",
+      displayName: "governingGovernor",
+      pluralDisplayName: "governingGovernor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "personaId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPoolSeedsJob = defineLink({
-  apiName: "poolSeedsJob",
+export const linkGenePoolSeedsJob = defineLink({
+  apiName: "genePoolSeedsJob",
   one: {
     object: objCosciGenePool,
     metadata: {
-      apiName: "generationJobs",
-      displayName: "generationJobs",
-      pluralDisplayName: "generationJobs",
+      apiName: "seededJobs",
+      displayName: "seededJobs",
+      pluralDisplayName: "seededJobs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMurakumoGenJob,
     metadata: {
-      apiName: "sourcePool",
-      displayName: "sourcePool",
-      pluralDisplayName: "sourcePool",
+      apiName: "sourceGenePool",
+      displayName: "sourceGenePool",
+      pluralDisplayName: "sourceGenePool",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "poolId",
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkJobProducesArtifact = defineLink({
@@ -278,51 +338,28 @@ export const linkJobProducesArtifact = defineLink({
   one: {
     object: objMurakumoGenJob,
     metadata: {
-      apiName: "artifacts",
-      displayName: "artifacts",
-      pluralDisplayName: "artifacts",
+      apiName: "producedArtifacts",
+      displayName: "producedArtifacts",
+      pluralDisplayName: "producedArtifacts",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIllustrationArtifact,
     metadata: {
-      apiName: "producingJob",
-      displayName: "producingJob",
-      pluralDisplayName: "producingJob",
+      apiName: "originatingJob",
+      displayName: "originatingJob",
+      pluralDisplayName: "originatingJob",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "jobId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernorOverseesJob = defineLink({
-  apiName: "governorOverseesJob",
+export const linkArtifactRecordedInLedger = defineLink({
+  apiName: "artifactRecordedInLedger",
   one: {
-    object: objAssetGovernor,
-    metadata: {
-      apiName: "overseenJobs",
-      displayName: "overseenJobs",
-      pluralDisplayName: "overseenJobs",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMurakumoGenJob,
-    metadata: {
-      apiName: "governingActor",
-      displayName: "governingActor",
-      pluralDisplayName: "governingActor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "governorId",
-});
-
-export const linkGovernorRecordsEntry = defineLink({
-  apiName: "governorRecordsEntry",
-  one: {
-    object: objAssetGovernor,
+    object: objIllustrationArtifact,
     metadata: {
       apiName: "ledgerEntries",
       displayName: "ledgerEntries",
@@ -333,26 +370,114 @@ export const linkGovernorRecordsEntry = defineLink({
   toMany: {
     object: objGovernanceLedgerEntry,
     metadata: {
-      apiName: "governingActor",
-      displayName: "governingActor",
-      pluralDisplayName: "governingActor",
+      apiName: "recordedArtifact",
+      displayName: "recordedArtifact",
+      pluralDisplayName: "recordedArtifact",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "governorId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionSubmitMurakumoJob = defineCreateObjectAction({
-  objectType: objMurakumoGenJob,
-  apiName: "submit-murakumo-job",
-  displayName: "Submit Murakumo Job",
-  description: "Submit a new illustration generation job to the Murakumo fleet using the active Cosci gene pool, allocating budget tokens and acquiring a lease.",
+export const linkPersonaInformsGenePool = defineLink({
+  apiName: "personaInformsGenePool",
+  one: {
+    object: objAkariPersona,
+    metadata: {
+      apiName: "informedPools",
+      displayName: "informedPools",
+      pluralDisplayName: "informedPools",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCosciGenePool,
+    metadata: {
+      apiName: "informingPersona",
+      displayName: "informingPersona",
+      pluralDisplayName: "informingPersona",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiIllustActorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiIllustActorGovernedRecords",
+      displayName: "itonamiIllustActorGovernedRecords",
+      pluralDisplayName: "itonamiIllustActorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAkariPersona,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiIllustActorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiIllustActorDomainItems",
+      displayName: "itonamiIllustActorDomainItems",
+      pluralDisplayName: "itonamiIllustActorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAkariPersona,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionApproveArtifact = defineCreateObjectAction({
+  objectType: objIllustrationArtifact,
+  apiName: "approve-artifact",
+  displayName: "Approve Illustration Artifact",
+  description: "AssetGovernor approves a judged illustration artifact, setting isApproved=true and recording a governance ledger entry.",
   status: "active",
   parameterConfiguration: {
-    jobId: reqStr(),
-    status: reqStr(),
-    submittedAt: reqTs(),
-    completedAt: reqTs(),
+    entityId: reqStr(),
+    artifactTitle: reqStr(),
+    judgeScore: reqDbl(),
+    isApproved: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFreezeGenePool = defineCreateObjectAction({
+  objectType: objCosciGenePool,
+  apiName: "freeze-gene-pool",
+  displayName: "Freeze Cosci Gene Pool",
+  description: "Freezes the current gene pool snapshot, making it immutable for downstream Murakumo generation jobs.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    poolVersion: reqInt(),
+    geneCount: reqInt(),
+    frozenAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,16 +487,16 @@ export const actionSubmitMurakumoJob = defineCreateObjectAction({
 });
 
 export const actionJudgePersonaFit = defineCreateObjectAction({
-  objectType: objIllustrationArtifact,
+  objectType: objAkariPersona,
   apiName: "judge-persona-fit",
   displayName: "Judge Persona Fit",
-  description: "Run the persona-fit judge against a generated illustration artifact, scoring it against the Akari persona profile and recording the result.",
+  description: "Runs a co-scientist tournament round to evaluate how well the Akari persona fits the current gene pool style parameters.",
   status: "active",
   parameterConfiguration: {
-    artifactId: reqStr(),
-    title: reqStr(),
-    promptText: reqStr(),
-    personaFitScore: reqDbl(),
+    entityId: reqStr(),
+    personaName: reqStr(),
+    personaRomaji: reqStr(),
+    personaTagline: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -380,17 +505,17 @@ export const actionJudgePersonaFit = defineCreateObjectAction({
   },
 });
 
-export const actionApproveArtifact = defineCreateObjectAction({
-  objectType: objIllustrationArtifact,
-  apiName: "approve-artifact",
-  displayName: "Approve Artifact",
-  description: "Approve a judged illustration artifact for publication, appending an approval entry to the governance ledger.",
+export const actionSubmitMurakumoJob = defineCreateObjectAction({
+  objectType: objMurakumoGenJob,
+  apiName: "submit-murakumo-job",
+  displayName: "Submit Murakumo Generation Job",
+  description: "Submits a new asynchronous illustration generation job to the Murakumo fleet with budget and gene pool references.",
   status: "active",
   parameterConfiguration: {
-    artifactId: reqStr(),
-    title: reqStr(),
-    promptText: reqStr(),
-    personaFitScore: reqDbl(),
+    entityId: reqStr(),
+    jobStatus: reqStr(),
+    candidateCount: reqInt(),
+    budgetTokens: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -403,32 +528,13 @@ export const actionTickGovernorLoop = defineCreateObjectAction({
   objectType: objAssetGovernor,
   apiName: "tick-governor-loop",
   displayName: "Tick Governor Loop",
-  description: "Execute one tick of the durable outer loop: check job leases, enforce budget caps, and advance the governor state.",
+  description: "Advances the durable outer loop by one iteration, checking pending artifacts and updating budget and iteration counters.",
   status: "active",
   parameterConfiguration: {
-    governorId: reqStr(),
+    entityId: reqStr(),
     governorName: reqStr(),
-    maxConcurrentJobs: reqInt(),
-    budgetCapTokens: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFreezeGenePool = defineCreateObjectAction({
-  objectType: objCosciGenePool,
-  apiName: "freeze-gene-pool",
-  displayName: "Freeze Gene Pool",
-  description: "Freeze the current version of the Cosci gene pool, preventing further seed mutations and incrementing the version.",
-  status: "active",
-  parameterConfiguration: {
-    poolId: reqStr(),
-    poolVersion: reqStr(),
-    seedCount: reqInt(),
-    isActive: reqBool(),
+    loopIteration: reqInt(),
+    budgetRemaining: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

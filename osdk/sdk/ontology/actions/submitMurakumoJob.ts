@@ -14,13 +14,25 @@ export namespace submitMurakumoJob {
     budgetTokens: {
       displayName: 'BudgetTokens';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
+    };
+    candidateCount: {
+      displayName: 'CandidateCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     createdAt: {
@@ -35,6 +47,12 @@ export namespace submitMurakumoJob {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,47 +65,35 @@ export namespace submitMurakumoJob {
       nullable: false;
       type: 'string';
     };
-    governorId: {
-      displayName: 'GovernorId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    isLeased: {
-      displayName: 'IsLeased';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    jobId: {
-      displayName: 'JobId';
+    jobStatus: {
+      displayName: 'JobStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    poolId: {
-      displayName: 'PoolId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    retryCount: {
-      displayName: 'RetryCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    tokensConsumed: {
+      displayName: 'TokensConsumed';
       multiplicity: false;
       nullable: true;
       type: 'integer';
-    };
-    status: {
-      displayName: 'Status';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    submittedAt: {
-      displayName: 'SubmittedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -104,34 +110,36 @@ export namespace submitMurakumoJob {
   };
 
   /**
-   * Submit a new illustration generation job to the Murakumo fleet using the active Cosci gene pool, allocating budget tokens and acquiring a lease.
+   * Submits a new asynchronous illustration generation job to the Murakumo fleet with budget and gene pool references.
    */
   export interface Params {
-    readonly budgetTokens?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly budgetTokens: ActionParam.PrimitiveType<'integer'>;
 
-    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly candidateCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly jobStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLeased?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly jobId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly poolId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly retryCount?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly status: ActionParam.PrimitiveType<'string'>;
-
-    readonly submittedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly tokensConsumed?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +149,7 @@ export namespace submitMurakumoJob {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submit a new illustration generation job to the Murakumo fleet using the active Cosci gene pool, allocating budget tokens and acquiring a lease.
+     * Submits a new asynchronous illustration generation job to the Murakumo fleet with budget and gene pool references.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitMurakumoJob.Params,
@@ -156,33 +164,34 @@ export namespace submitMurakumoJob {
 }
 
 /**
- * Submit a new illustration generation job to the Murakumo fleet using the active Cosci gene pool, allocating budget tokens and acquiring a lease.
+ * Submits a new asynchronous illustration generation job to the Murakumo fleet with budget and gene pool references.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [budgetTokens]
- * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
+ * @param {ActionParam.PrimitiveType<"integer">} budgetTokens
+ * @param {ActionParam.PrimitiveType<"integer">} candidateCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [governorId]
- * @param {ActionParam.PrimitiveType<"boolean">} [isLeased]
- * @param {ActionParam.PrimitiveType<"string">} jobId
- * @param {ActionParam.PrimitiveType<"string">} [poolId]
- * @param {ActionParam.PrimitiveType<"integer">} [retryCount]
- * @param {ActionParam.PrimitiveType<"string">} status
- * @param {ActionParam.PrimitiveType<"timestamp">} submittedAt
+ * @param {ActionParam.PrimitiveType<"string">} jobStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [tokensConsumed]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitMurakumoJob extends ActionDefinition<submitMurakumoJob.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitMurakumoJob';
-    description: 'Submit a new illustration generation job to the Murakumo fleet using the active Cosci gene pool, allocating budget tokens and acquiring a lease.';
-    displayName: 'Submit Murakumo Job';
+    description: 'Submits a new asynchronous illustration generation job to the Murakumo fleet with budget and gene pool references.';
+    displayName: 'Submit Murakumo Generation Job';
     modifiedEntities: {
       MurakumoGenJob: {
         created: true;

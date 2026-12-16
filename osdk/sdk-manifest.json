@@ -1,18 +1,18 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-illust-v1",
   "ontologyApiName": "cloudItonamiAppItonamiIllust",
-  "ontologySha256": "930d6ad4378588c2a09eabcd313410234edd090b150635bcdfb864a32ee02e75",
-  "ontologyMetadataSha256": "0a3c114d69d27f990c879103f7c69167d5df31c727f0e917b64ec3def403aad0",
-  "sdkTreeSha256": "1613154051722856962acc7210b0884b2ab2932b8f5d728a07d7df8c77400f65",
-  "fileCount": 19,
+  "ontologySha256": "09dcbbe0f32d215f24cdb203b5505669087ba518604e6036d6029c70a546648e",
+  "ontologyMetadataSha256": "0dc8c5f20c98878d8c0e2ba192b2f1182c91a17490d46ab0b65f36c78f4c569d",
+  "sdkTreeSha256": "a531aba195122a58c9f2cae1965aa34bdb898350985a0e68af20a14135ac2297",
+  "fileCount": 21,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
-      "sha256": "093fdee4c00e8d946752e34ccaf42ab89fe18e79c5095fe15baaac4259a8e4e2"
+      "sha256": "30b92db1f52c3b2a999327f33e20884bf19f6ad44e2987019f1cce22e2015c8d"
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "a1e630cc43028985fa577a7838980138252239eeddb75a7ed29fee45c0b27c81"
+      "sha256": "562cdd14e3df1a8b871e47ff4d228e5d713f140057459ac905274780668c4ca3"
     },
     {
       "path": "sdk/ontology/actions.ts",
@@ -20,23 +20,23 @@
     },
     {
       "path": "sdk/ontology/actions/approveArtifact.ts",
-      "sha256": "bbd9f061339fad670f6477c6c0bfe6a225d6c4fe991692754518475afbb16b96"
+      "sha256": "b11b25c087da935c08899c64446c60439185c0c763b12ea6a12d9381369f4b1f"
     },
     {
       "path": "sdk/ontology/actions/freezeGenePool.ts",
-      "sha256": "f4dc6ad615a48eb9f8c35dd3b6b99c461ae785af5465a3f853de2f36651e3aff"
+      "sha256": "853c815ba566d42fb9bf4124686649d08dd4403b707a4e7e65cd4d5b3218a924"
     },
     {
       "path": "sdk/ontology/actions/judgePersonaFit.ts",
-      "sha256": "0e1a8edfddebd8846b567a636158e35f9e41487fb7b96f8773dd1ca2a29c5a81"
+      "sha256": "d192b4708d259a72b2448d4128dc4bfb88487c478f891a6077226b412975a419"
     },
     {
       "path": "sdk/ontology/actions/submitMurakumoJob.ts",
-      "sha256": "bdf06fb0eb8086921a4e8ac776503aa11d7a24a3c4d17932130666636ee895b0"
+      "sha256": "9c182d53163635445b5518aa6cfca557a3f8607272ed99dd154c557ba47032a7"
     },
     {
       "path": "sdk/ontology/actions/tickGovernorLoop.ts",
-      "sha256": "c2e19d0861a8b46a5152bcc84e0418bd618f5b4c266feb5746e1645de49a919e"
+      "sha256": "de141269f89f39c309527c3431ddb4a7c156aad02a41e8ddc4dc08641a28e729"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +48,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "f39a403b7c0b91bb9e8fa4790dac4af2025812ccafbd7c3ad569bf8fdbc063f4"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "b2e0725662359d93adf44f23dad4169d0cf5d32eebd684379160a617ec54e7df"
+      "sha256": "013eb1353c239b4b4f0d5dba0dbddb9be73ac9e7b97261ad98ffaa388c4690e9"
     },
     {
       "path": "sdk/ontology/objects/AkariPersona.ts",
-      "sha256": "65a428812e952ffb2e5ddf428cfe56e326c25ad42faa2702b048e4ee7cefd93c"
+      "sha256": "370c2cbb7cd393c7bc08f79128640307bd1b7466b8ef5946b23daeea20830461"
     },
     {
       "path": "sdk/ontology/objects/AssetGovernor.ts",
-      "sha256": "a4f0aec739576948e5b57207be72d4661591c0d7bd24a280e24b68999acd0c21"
+      "sha256": "25497e59d7d9df9d11582fe423ea37e026d232cbc2e053daf47e40e268c4ebc0"
     },
     {
       "path": "sdk/ontology/objects/CosciGenePool.ts",
-      "sha256": "46268fd4716764636c5e158e8df84001c972b9320de8aec994f253d08da28587"
+      "sha256": "1e7d985ab62f8f3fdaf8b550fe1e404c7e4719535957144c834e2b376903538d"
     },
     {
       "path": "sdk/ontology/objects/GovernanceLedgerEntry.ts",
-      "sha256": "2029380d476b65892bffde3ebeb6af0003baa7f1bfe36409911592818df38962"
+      "sha256": "0fd3f385ee980968427d415e65ac8c986d4ef3fcb035b412347b14a38f9ae097"
     },
     {
       "path": "sdk/ontology/objects/IllustrationArtifact.ts",
-      "sha256": "89a9f23079c7c27cca163331a955490f68d9150eeeb7977d286d17b464896088"
+      "sha256": "012f02f73457a6c29b22a763f62caa9ae6854dfd0b30e7d018ad9f67d6157d23"
     },
     {
       "path": "sdk/ontology/objects/MurakumoGenJob.ts",
-      "sha256": "88c198535acbf4176b256fa41ecbe2e8556c16bc190c51b772b0462e3a73b4e2"
+      "sha256": "7effff1f6f169b4bd21b25bf8c1873d3406eb54c3823a7a228f02bd977f48976"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "8503e32439687a0911c810123d978d8d729b5fe5de4ec22ff0863598bd70ac9c"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "deb9d7949aaae57fd49ffd8054b957fbb1515d18ae91ed36a013c773f6d5a917"
     },
     {
       "path": "sdk/ontology/queries.ts",
