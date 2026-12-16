@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CosciGenePool } from './CosciGenePool.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +19,35 @@ import type {
 
 export namespace AkariPersona {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lightWeight'
-    | 'lineWeight'
-    | 'personaId'
+    | 'isActive'
+    | 'ontologyVerificationState'
     | 'personaName'
+    | 'personaRomaji'
     | 'personaTagline'
+    | 'repositoryAnchorId'
+    | 'styleWeight'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly genePools: CosciGenePool.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly informedPools: CosciGenePool.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +63,12 @@ export namespace AkariPersona {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -61,21 +81,15 @@ export namespace AkariPersona {
     /**
      *   property status: active
      *
-     *   display name: 'LightWeight'
+     *   display name: 'IsActive'
      */
-    readonly lightWeight: $PropType['double'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineWeight'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lineWeight: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PersonaId'
-     */
-    readonly personaId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,9 +99,27 @@ export namespace AkariPersona {
     /**
      *   property status: active
      *
+     *   display name: 'PersonaRomaji'
+     */
+    readonly personaRomaji: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PersonaTagline'
      */
     readonly personaTagline: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StyleWeight'
+     */
+    readonly styleWeight: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +153,16 @@ export interface AkariPersona extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AkariPersona';
-  primaryKeyApiName: 'personaId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AkariPersona.ObjectSet;
     props: AkariPersona.Props;
     linksType: AkariPersona.Links;
     strictProps: AkariPersona.StrictProps;
-    requiredProps: 'personaId';
+    requiredProps: 'entityId';
     apiName: 'AkariPersona';
-    description: "The Akari (アカリ) illustrator persona definition — '線と光にこだわる絵師。網羅より一点突破' — used to flavor the closed gene pool for illustration generation.";
+    description: "The Akari (アカリ) illustrator persona definition — '線と光にこだわる絵師。網羅より一点突破' — used to seed co-scientist tournament prompts.";
     displayName: 'Akari Persona';
     icon: {
       type: 'blueprint';
@@ -139,18 +171,26 @@ export interface AkariPersona extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      genePools: $ObjectMetadata.Link<CosciGenePool, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      informedPools: $ObjectMetadata.Link<CosciGenePool, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'personaId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,6 +206,12 @@ export interface AkariPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -178,21 +224,15 @@ export interface AkariPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LightWeight'
+       *   display name: 'IsActive'
        */
-      lightWeight: $PropertyDef<'double', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineWeight'
+       *   display name: 'OntologyVerificationState'
        */
-      lineWeight: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PersonaId'
-       */
-      personaId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,9 +242,27 @@ export interface AkariPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'PersonaRomaji'
+       */
+      personaRomaji: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PersonaTagline'
        */
       personaTagline: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StyleWeight'
+       */
+      styleWeight: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +278,7 @@ export interface AkariPersona extends $ObjectTypeDefinition {
     };
     rid: 'ri.AkariPersona';
     status: 'ACTIVE';
-    titleProperty: 'personaId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +288,7 @@ export const AkariPersona = {
   type: 'object',
   apiName: 'AkariPersona',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'personaId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AkariPersona',

@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-illust" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-illust-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.gftdillustactor" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamiillustactor" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiIllust" as const;
-export const ONTOLOGY_DISPLAY_NAME = "GFTD Illustration Generation Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the Akari illustration-generation actor: persona-flavored gene pools, Murakumo async generation jobs, persona-fit judging, and append-only governance ledger." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/gftd-illust-actor-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Itonami Illustration Actor Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the gftd-illust-actor free illustration generation loop, modelling Akari persona, gene pool, Murakumo generation jobs, illustration artifacts, governance ledger, and the AssetGov" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "itonamiIllustActorToRepositoryAnchor",
+    "fromObject": "AkariPersona",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "itonamiIllustActorToCanonicalParent",
+    "fromObject": "AkariPersona",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 1 as const;
+export const SDK_PACKAGE_NAME = "@itonami/itonami-illust-actor-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,33 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "AkariPersona": "personaId",
-  "MurakumoGenJob": "jobId",
-  "IllustrationArtifact": "artifactId",
-  "GovernanceLedgerEntry": "entryId",
-  "AssetGovernor": "governorId",
-  "CosciGenePool": "poolId"
+  "AkariPersona": "entityId",
+  "CosciGenePool": "entityId",
+  "MurakumoGenJob": "entityId",
+  "IllustrationArtifact": "entityId",
+  "GovernanceLedgerEntry": "entityId",
+  "AssetGovernor": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "submit-murakumo-job": {
-    "objectType": "MurakumoGenJob",
-    "primaryKey": "jobId"
-  },
-  "judge-persona-fit": {
-    "objectType": "IllustrationArtifact",
-    "primaryKey": "artifactId"
-  },
   "approve-artifact": {
     "objectType": "IllustrationArtifact",
-    "primaryKey": "artifactId"
-  },
-  "tick-governor-loop": {
-    "objectType": "AssetGovernor",
-    "primaryKey": "governorId"
+    "primaryKey": "entityId"
   },
   "freeze-gene-pool": {
     "objectType": "CosciGenePool",
-    "primaryKey": "poolId"
+    "primaryKey": "entityId"
+  },
+  "judge-persona-fit": {
+    "objectType": "AkariPersona",
+    "primaryKey": "entityId"
+  },
+  "submit-murakumo-job": {
+    "objectType": "MurakumoGenJob",
+    "primaryKey": "entityId"
+  },
+  "tick-governor-loop": {
+    "objectType": "AssetGovernor",
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

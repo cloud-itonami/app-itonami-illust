@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace tickGovernorLoop {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    budgetCapTokens: {
-      displayName: 'BudgetCapTokens';
+    budgetRemaining: {
+      displayName: 'BudgetRemaining';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,6 +35,12 @@ export namespace tickGovernorLoop {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,20 +53,14 @@ export namespace tickGovernorLoop {
       nullable: false;
       type: 'string';
     };
-    governorId: {
-      displayName: 'GovernorId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governorName: {
       displayName: 'GovernorName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isLoopActive: {
+      displayName: 'IsLoopActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -65,11 +71,23 @@ export namespace tickGovernorLoop {
       nullable: true;
       type: 'timestamp';
     };
-    maxConcurrentJobs: {
-      displayName: 'MaxConcurrentJobs';
+    loopIteration: {
+      displayName: 'LoopIteration';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace tickGovernorLoop {
   };
 
   /**
-   * Execute one tick of the durable outer loop: check job leases, enforce budget caps, and advance the governor state.
+   * Advances the durable outer loop by one iteration, checking pending artifacts and updating budget and iteration counters.
    */
   export interface Params {
-    readonly budgetCapTokens: ActionParam.PrimitiveType<'integer'>;
+    readonly budgetRemaining: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorId: ActionParam.PrimitiveType<'string'>;
-
     readonly governorName: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLoopActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly lastTickAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly maxConcurrentJobs: ActionParam.PrimitiveType<'integer'>;
+    readonly loopIteration: ActionParam.PrimitiveType<'integer'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace tickGovernorLoop {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute one tick of the durable outer loop: check job leases, enforce budget caps, and advance the governor state.
+     * Advances the durable outer loop by one iteration, checking pending artifacts and updating budget and iteration counters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: tickGovernorLoop.Params,
@@ -132,29 +156,32 @@ export namespace tickGovernorLoop {
 }
 
 /**
- * Execute one tick of the durable outer loop: check job leases, enforce budget caps, and advance the governor state.
+ * Advances the durable outer loop by one iteration, checking pending artifacts and updating budget and iteration counters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} budgetCapTokens
+ * @param {ActionParam.PrimitiveType<"double">} budgetRemaining
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} governorId
  * @param {ActionParam.PrimitiveType<"string">} governorName
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLoopActive]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastTickAt]
- * @param {ActionParam.PrimitiveType<"integer">} maxConcurrentJobs
+ * @param {ActionParam.PrimitiveType<"integer">} loopIteration
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface tickGovernorLoop extends ActionDefinition<tickGovernorLoop.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'tickGovernorLoop';
-    description: 'Execute one tick of the durable outer loop: check job leases, enforce budget caps, and advance the governor state.';
+    description: 'Advances the durable outer loop by one iteration, checking pending artifacts and updating budget and iteration counters.';
     displayName: 'Tick Governor Loop';
     modifiedEntities: {
       AssetGovernor: {

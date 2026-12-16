@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.gftdillustactor.ontology
+(ontology cloud.itonami.itonamiillustactor.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-illust")
-  (:iri-base "https://itonami.cloud/ns/gftd-illust-actor#")
+  (:iri-base "https://itonami.cloud/ns/itonami-illust-actor#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :gftd-illust-actor/AkariPersona
+  (class :itonami-illust-actor/AkariPersona
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-illust-actor/personaId)
-    (:required [:gftd-illust-actor/personaId :gftd-illust-actor/personaName :gftd-illust-actor/personaTagline :gftd-illust-actor/lineWeight :gftd-illust-actor/lightWeight])
-    (:invariant "A persona must have non-zero lineWeight and lightWeight; tagline must be non-empty.")
-    (:meaning "PersonaDefinition"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-illust-actor/entityId)
+    (:required [:itonami-illust-actor/entityId :itonami-illust-actor/personaName :itonami-illust-actor/personaRomaji :itonami-illust-actor/personaTagline :itonami-illust-actor/styleWeight :itonami-illust-actor/isActive])
+    (:invariant "Every artifact must carry a validationDigest and be governed by exactly one AssetGovernor before publication.")
+    (:meaning "interface"))
 
-  (class :gftd-illust-actor/MurakumoGenJob
+  (class :itonami-illust-actor/CosciGenePool
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-illust-actor/jobId)
-    (:required [:gftd-illust-actor/jobId :gftd-illust-actor/status :gftd-illust-actor/submittedAt :gftd-illust-actor/completedAt :gftd-illust-actor/budgetTokens :gftd-illust-actor/retryCount :gftd-illust-actor/isLeased :gftd-illust-actor/poolId :gftd-illust-actor/governorId])
-    (:invariant "A job in 'completed' or 'failed' status must have a non-null completedAt; retryCount must be >= 0.")
-    (:meaning "AsyncGenerationJob"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-illust-actor/entityId)
+    (:required [:itonami-illust-actor/entityId :itonami-illust-actor/poolVersion :itonami-illust-actor/geneCount :itonami-illust-actor/frozenAt :itonami-illust-actor/isFrozen])
+    (:invariant "Generation (sealed intelligence) must never directly publish; all output flows through the independent AssetGovernor and append-only Governa")
+    (:meaning "policy"))
 
-  (class :gftd-illust-actor/IllustrationArtifact
+  (class :itonami-illust-actor/MurakumoGenJob
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-illust-actor/artifactId)
-    (:required [:gftd-illust-actor/artifactId :gftd-illust-actor/title :gftd-illust-actor/promptText :gftd-illust-actor/personaFitScore :gftd-illust-actor/isPublished :gftd-illust-actor/generatedAt :gftd-illust-actor/jobId])
-    (:invariant "personaFitScore must be in [0.0, 1.0]; isPublished can only be true after approval.")
-    (:meaning "GeneratedArtifact"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-illust-actor/entityId)
+    (:required [:itonami-illust-actor/entityId :itonami-illust-actor/jobStatus :itonami-illust-actor/candidateCount :itonami-illust-actor/budgetTokens :itonami-illust-actor/tokensConsumed :itonami-illust-actor/startedAt :itonami-illust-actor/completedAt])
+    (:invariant "MurakumoGenJob lifecycle is managed via lease/tick/budget loop semantics, not StateGraph interrupts, because jobs are minutes-scale and asyn")
+    (:meaning "runtime"))
 
-  (class :gftd-illust-actor/GovernanceLedgerEntry
+  (class :itonami-illust-actor/IllustrationArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-illust-actor/entryId)
-    (:required [:gftd-illust-actor/entryId :gftd-illust-actor/eventType :gftd-illust-actor/actorId :gftd-illust-actor/decisionRationale :gftd-illust-actor/recordedAt :gftd-illust-actor/governorId])
-    (:invariant "Entries are append-only; recordedAt is monotonically non-decreasing within a ledger.")
-    (:meaning "AppendOnlyLedgerRecord"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-illust-actor/entityId)
+    (:required [:itonami-illust-actor/entityId :itonami-illust-actor/artifactTitle :itonami-illust-actor/judgeScore :itonami-illust-actor/isApproved :itonami-illust-actor/isPublished :itonami-illust-actor/generatedAt :itonami-illust-actor/approvedAt])
+    (:invariant "GovernanceLedgerEntry records are immutable once written; no update or delete action is permitted on existing entries.")
+    (:meaning "audit"))
 
-  (class :gftd-illust-actor/AssetGovernor
+  (class :itonami-illust-actor/GovernanceLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-illust-actor/governorId)
-    (:required [:gftd-illust-actor/governorId :gftd-illust-actor/governorName :gftd-illust-actor/maxConcurrentJobs :gftd-illust-actor/budgetCapTokens :gftd-illust-actor/isActive :gftd-illust-actor/lastTickAt])
-    (:invariant "maxConcurrentJobs must be > 0; budgetCapTokens must be > 0; isActive governs tick eligibility.")
-    (:meaning "IndependentGovernor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-illust-actor/entityId)
+    (:required [:itonami-illust-actor/entityId :itonami-illust-actor/entryType :itonami-illust-actor/decisionDigest :itonami-illust-actor/governorId :itonami-illust-actor/recordedAt :itonami-illust-actor/isImmutable])
+    (:invariant "A CosciGenePool must be informed by at least one AkariPersona before it can be frozen and used to seed a MurakumoGenJob.")
+    (:meaning "constraint"))
 
-  (class :gftd-illust-actor/CosciGenePool
+  (class :itonami-illust-actor/AssetGovernor
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-illust-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-illust-actor/poolId)
-    (:required [:gftd-illust-actor/poolId :gftd-illust-actor/poolVersion :gftd-illust-actor/seedCount :gftd-illust-actor/isActive :gftd-illust-actor/frozenAt :gftd-illust-actor/personaId])
-    (:invariant "seedCount must be > 0; a frozen pool must have a non-null frozenAt and isActive must be false.")
-    (:meaning "ClosedGenePool"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-illust-actor/entityId)
+    (:required [:itonami-illust-actor/entityId :itonami-illust-actor/governorName :itonami-illust-actor/loopIteration :itonami-illust-actor/budgetRemaining :itonami-illust-actor/isLoopActive :itonami-illust-actor/lastTickAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The independent governor entity that enforces containment policy over illustration artifacts, running a durable outer loop with lease/tick/budget semantics."))
 
-  (relation :gftd-illust-actor/personaFlavorsPool
-    (:from :gftd-illust-actor/AkariPersona)
-    (:to :gftd-illust-actor/CosciGenePool)
-    (:foreign-key :gftd-illust-actor/personaId))
+  (relation :itonami-illust-actor/governorOverseesArtifact
+    (:from :itonami-illust-actor/AssetGovernor)
+    (:to :itonami-illust-actor/IllustrationArtifact)
+    (:foreign-key :itonami-illust-actor/entityId))
 
-  (relation :gftd-illust-actor/poolSeedsJob
-    (:from :gftd-illust-actor/CosciGenePool)
-    (:to :gftd-illust-actor/MurakumoGenJob)
-    (:foreign-key :gftd-illust-actor/poolId))
+  (relation :itonami-illust-actor/genePoolSeedsJob
+    (:from :itonami-illust-actor/CosciGenePool)
+    (:to :itonami-illust-actor/MurakumoGenJob)
+    (:foreign-key :itonami-illust-actor/entityId))
 
-  (relation :gftd-illust-actor/jobProducesArtifact
-    (:from :gftd-illust-actor/MurakumoGenJob)
-    (:to :gftd-illust-actor/IllustrationArtifact)
-    (:foreign-key :gftd-illust-actor/jobId))
+  (relation :itonami-illust-actor/jobProducesArtifact
+    (:from :itonami-illust-actor/MurakumoGenJob)
+    (:to :itonami-illust-actor/IllustrationArtifact)
+    (:foreign-key :itonami-illust-actor/entityId))
 
-  (relation :gftd-illust-actor/governorOverseesJob
-    (:from :gftd-illust-actor/AssetGovernor)
-    (:to :gftd-illust-actor/MurakumoGenJob)
-    (:foreign-key :gftd-illust-actor/governorId))
+  (relation :itonami-illust-actor/artifactRecordedInLedger
+    (:from :itonami-illust-actor/IllustrationArtifact)
+    (:to :itonami-illust-actor/GovernanceLedgerEntry)
+    (:foreign-key :itonami-illust-actor/entityId))
 
-  (relation :gftd-illust-actor/governorRecordsEntry
-    (:from :gftd-illust-actor/AssetGovernor)
-    (:to :gftd-illust-actor/GovernanceLedgerEntry)
-    (:foreign-key :gftd-illust-actor/governorId))
+  (relation :itonami-illust-actor/personaInformsGenePool
+    (:from :itonami-illust-actor/AkariPersona)
+    (:to :itonami-illust-actor/CosciGenePool)
+    (:foreign-key :itonami-illust-actor/entityId))
 
-  (action :gftd-illust-actor/submit-murakumo-job
-    (:target :gftd-illust-actor/MurakumoGenJob)
+  (cross-relation :itonami-illust-actor/itonamiIllustActorToRepositoryAnchor
+    (:from :itonami-illust-actor/AkariPersona)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-illust-actor/repositoryAnchorId))
+
+  (cross-relation :itonami-illust-actor/itonamiIllustActorToCanonicalParent
+    (:from :itonami-illust-actor/AkariPersona)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-illust-actor/canonicalTargetId))
+
+  (action :itonami-illust-actor/approve-artifact
+    (:target :itonami-illust-actor/IllustrationArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Submit a new illustration generation job to the Murakumo fleet using the active Cosci gene pool, allocating budget tokens and acquiring a lease."))
+    (:meaning "AssetGovernor approves a judged illustration artifact, setting isApproved=true and recording a governance ledger entry."))
 
-  (action :gftd-illust-actor/judge-persona-fit
-    (:target :gftd-illust-actor/IllustrationArtifact)
+  (action :itonami-illust-actor/freeze-gene-pool
+    (:target :itonami-illust-actor/CosciGenePool)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run the persona-fit judge against a generated illustration artifact, scoring it against the Akari persona profile and recording the result."))
+    (:meaning "Freezes the current gene pool snapshot, making it immutable for downstream Murakumo generation jobs."))
 
-  (action :gftd-illust-actor/approve-artifact
-    (:target :gftd-illust-actor/IllustrationArtifact)
+  (action :itonami-illust-actor/judge-persona-fit
+    (:target :itonami-illust-actor/AkariPersona)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Approve a judged illustration artifact for publication, appending an approval entry to the governance ledger."))
+    (:meaning "Runs a co-scientist tournament round to evaluate how well the Akari persona fits the current gene pool style parameters."))
 
-  (action :gftd-illust-actor/tick-governor-loop
-    (:target :gftd-illust-actor/AssetGovernor)
+  (action :itonami-illust-actor/submit-murakumo-job
+    (:target :itonami-illust-actor/MurakumoGenJob)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute one tick of the durable outer loop: check job leases, enforce budget caps, and advance the governor state."))
+    (:meaning "Submits a new asynchronous illustration generation job to the Murakumo fleet with budget and gene pool references."))
 
-  (action :gftd-illust-actor/freeze-gene-pool
-    (:target :gftd-illust-actor/CosciGenePool)
+  (action :itonami-illust-actor/tick-governor-loop
+    (:target :itonami-illust-actor/AssetGovernor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Freeze the current version of the Cosci gene pool, preventing further seed mutations and incrementing the version."))
+    (:meaning "Advances the durable outer loop by one iteration, checking pending artifacts and updating budget and iteration counters."))
 
 )

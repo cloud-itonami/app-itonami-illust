@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { AssetGovernor } from './AssetGovernor.js';
 import type { MurakumoGenJob } from './MurakumoGenJob.js';
+import type { GovernanceLedgerEntry } from './GovernanceLedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +19,48 @@ import type {
 
 export namespace IllustrationArtifact {
   export type PropertyKeys =
-    | 'artifactId'
+    | 'approvedAt'
+    | 'artifactTitle'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'generatedAt'
     | 'governanceStatus'
+    | 'isApproved'
     | 'isPublished'
-    | 'jobId'
-    | 'personaFitScore'
-    | 'promptText'
-    | 'title'
+    | 'judgeScore'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingJob: $SingleLinkAccessor<MurakumoGenJob>;
+    readonly governingGovernor: $SingleLinkAccessor<AssetGovernor>;
+    readonly ledgerEntries: GovernanceLedgerEntry.ObjectSet;
+    readonly originatingJob: $SingleLinkAccessor<MurakumoGenJob>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'ApprovedAt'
      */
-    readonly artifactId: $PropType['string'];
+    readonly approvedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactTitle'
+     */
+    readonly artifactTitle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,6 +73,12 @@ export namespace IllustrationArtifact {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -75,33 +100,33 @@ export namespace IllustrationArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'IsApproved'
+     */
+    readonly isApproved: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'IsPublished'
      */
     readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JobId'
+     *   display name: 'JudgeScore'
      */
-    readonly jobId: $PropType['string'] | undefined;
+    readonly judgeScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PersonaFitScore'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly personaFitScore: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PromptText'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly promptText: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Title'
-     */
-    readonly title: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +160,16 @@ export interface IllustrationArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IllustrationArtifact';
-  primaryKeyApiName: 'artifactId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IllustrationArtifact.ObjectSet;
     props: IllustrationArtifact.Props;
     linksType: IllustrationArtifact.Links;
     strictProps: IllustrationArtifact.StrictProps;
-    requiredProps: 'artifactId';
+    requiredProps: 'entityId';
     apiName: 'IllustrationArtifact';
-    description: 'A generated illustration artifact produced by a Murakumo generation job, subject to persona-fit judging and governance.';
+    description: 'A generated illustration artifact produced by the co-scientist tournament and judged by the AssetGovernor; implements DomainGovernedArtifact.';
     displayName: 'Illustration Artifact';
     icon: {
       type: 'blueprint';
@@ -153,24 +178,38 @@ export interface IllustrationArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingJob: $ObjectMetadata.Link<MurakumoGenJob, false>;
+      governingGovernor: $ObjectMetadata.Link<AssetGovernor, false>;
+      ledgerEntries: $ObjectMetadata.Link<GovernanceLedgerEntry, true>;
+      originatingJob: $ObjectMetadata.Link<MurakumoGenJob, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'artifactId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'ApprovedAt'
        */
-      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      approvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactTitle'
+       */
+      artifactTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,6 +222,12 @@ export interface IllustrationArtifact extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +249,33 @@ export interface IllustrationArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsApproved'
+       */
+      isApproved: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'IsPublished'
        */
       isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JobId'
+       *   display name: 'JudgeScore'
        */
-      jobId: $PropertyDef<'string', 'nullable', 'single'>;
+      judgeScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PersonaFitScore'
+       *   display name: 'OntologyVerificationState'
        */
-      personaFitScore: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PromptText'
+       *   display name: 'RepositoryAnchorId'
        */
-      promptText: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Title'
-       */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +291,7 @@ export interface IllustrationArtifact extends $ObjectTypeDefinition {
     };
     rid: 'ri.IllustrationArtifact';
     status: 'ACTIVE';
-    titleProperty: 'artifactId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +301,7 @@ export const IllustrationArtifact = {
   type: 'object',
   apiName: 'IllustrationArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'artifactId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IllustrationArtifact',

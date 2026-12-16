@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace freezeGenePool {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,6 +29,12 @@ export namespace freezeGenePool {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -32,8 +44,14 @@ export namespace freezeGenePool {
     frozenAt: {
       displayName: 'FrozenAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    geneCount: {
+      displayName: 'GeneCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -41,35 +59,29 @@ export namespace freezeGenePool {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    personaId: {
-      displayName: 'PersonaId';
+    isFrozen: {
+      displayName: 'IsFrozen';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'boolean';
     };
-    poolId: {
-      displayName: 'PoolId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     poolVersion: {
       displayName: 'PoolVersion';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    seedCount: {
-      displayName: 'SeedCount';
-      multiplicity: false;
-      nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace freezeGenePool {
   };
 
   /**
-   * Freeze the current version of the Cosci gene pool, preventing further seed mutations and incrementing the version.
+   * Freezes the current gene pool snapshot, making it immutable for downstream Murakumo generation jobs.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly frozenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly frozenAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly geneCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly isFrozen?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly personaId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly poolId: ActionParam.PrimitiveType<'string'>;
+    readonly poolVersion: ActionParam.PrimitiveType<'integer'>;
 
-    readonly poolVersion: ActionParam.PrimitiveType<'string'>;
-
-    readonly seedCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace freezeGenePool {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Freeze the current version of the Cosci gene pool, preventing further seed mutations and incrementing the version.
+     * Freezes the current gene pool snapshot, making it immutable for downstream Murakumo generation jobs.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: freezeGenePool.Params,
@@ -132,30 +148,32 @@ export namespace freezeGenePool {
 }
 
 /**
- * Freeze the current version of the Cosci gene pool, preventing further seed mutations and incrementing the version.
+ * Freezes the current gene pool snapshot, making it immutable for downstream Murakumo generation jobs.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [frozenAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} frozenAt
+ * @param {ActionParam.PrimitiveType<"integer">} geneCount
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"string">} [personaId]
- * @param {ActionParam.PrimitiveType<"string">} poolId
- * @param {ActionParam.PrimitiveType<"string">} poolVersion
- * @param {ActionParam.PrimitiveType<"integer">} seedCount
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFrozen]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} poolVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface freezeGenePool extends ActionDefinition<freezeGenePool.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'freezeGenePool';
-    description: 'Freeze the current version of the Cosci gene pool, preventing further seed mutations and incrementing the version.';
-    displayName: 'Freeze Gene Pool';
+    description: 'Freezes the current gene pool snapshot, making it immutable for downstream Murakumo generation jobs.';
+    displayName: 'Freeze Cosci Gene Pool';
     modifiedEntities: {
       CosciGenePool: {
         created: true;

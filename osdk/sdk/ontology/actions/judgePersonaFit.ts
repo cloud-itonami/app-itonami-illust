@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace judgePersonaFit {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,17 +29,17 @@ export namespace judgePersonaFit {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    generatedAt: {
-      displayName: 'GeneratedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -47,35 +47,47 @@ export namespace judgePersonaFit {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    jobId: {
-      displayName: 'JobId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    personaFitScore: {
-      displayName: 'PersonaFitScore';
+    personaName: {
+      displayName: 'PersonaName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    personaRomaji: {
+      displayName: 'PersonaRomaji';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    personaTagline: {
+      displayName: 'PersonaTagline';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    styleWeight: {
+      displayName: 'StyleWeight';
+      multiplicity: false;
+      nullable: true;
       type: 'double';
-    };
-    promptText: {
-      displayName: 'PromptText';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    title: {
-      displayName: 'Title';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace judgePersonaFit {
   };
 
   /**
-   * Run the persona-fit judge against a generated illustration artifact, scoring it against the Akari persona profile and recording the result.
+   * Runs a co-scientist tournament round to evaluate how well the Akari persona fits the current gene pool style parameters.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly jobId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly personaFitScore: ActionParam.PrimitiveType<'double'>;
+    readonly personaName: ActionParam.PrimitiveType<'string'>;
 
-    readonly promptText: ActionParam.PrimitiveType<'string'>;
+    readonly personaRomaji: ActionParam.PrimitiveType<'string'>;
 
-    readonly title: ActionParam.PrimitiveType<'string'>;
+    readonly personaTagline: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly styleWeight?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace judgePersonaFit {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run the persona-fit judge against a generated illustration artifact, scoring it against the Akari persona profile and recording the result.
+     * Runs a co-scientist tournament round to evaluate how well the Akari persona fits the current gene pool style parameters.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: judgePersonaFit.Params,
@@ -140,33 +156,35 @@ export namespace judgePersonaFit {
 }
 
 /**
- * Run the persona-fit judge against a generated illustration artifact, scoring it against the Akari persona profile and recording the result.
+ * Runs a co-scientist tournament round to evaluate how well the Akari persona fits the current gene pool style parameters.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} [jobId]
- * @param {ActionParam.PrimitiveType<"double">} personaFitScore
- * @param {ActionParam.PrimitiveType<"string">} promptText
- * @param {ActionParam.PrimitiveType<"string">} title
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} personaName
+ * @param {ActionParam.PrimitiveType<"string">} personaRomaji
+ * @param {ActionParam.PrimitiveType<"string">} personaTagline
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [styleWeight]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface judgePersonaFit extends ActionDefinition<judgePersonaFit.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'judgePersonaFit';
-    description: 'Run the persona-fit judge against a generated illustration artifact, scoring it against the Akari persona profile and recording the result.';
+    description: 'Runs a co-scientist tournament round to evaluate how well the Akari persona fits the current gene pool style parameters.';
     displayName: 'Judge Persona Fit';
     modifiedEntities: {
-      IllustrationArtifact: {
+      AkariPersona: {
         created: true;
         modified: false;
       };
